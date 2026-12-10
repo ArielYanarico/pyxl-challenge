@@ -2,7 +2,7 @@
 
 Focused full-stack prototype for turning messy vendor intake packets into structured, staff-verified records for Harbor Island.
 
-> **Build status:** Step 1 (Monorepo scaffold). Sections marked *TBD* will be filled in incrementally as each slice lands.
+> **Build status:** Step 2 complete (SQLite schema + idempotent seed). Sections marked *TBD* will be filled in incrementally as each slice lands.
 
 ---
 
@@ -28,15 +28,19 @@ pnpm test:server
 ```
 
 ### Seed & Integration Tests
-* *Seed command:* `TBD (Step 2 — SQLite schema + seed for vendor-001, vendor-002, staff)`
-* *3 critical outcome tests:* `TBD (Step 5 — API integration tests)`
+* **Seed command:** `pnpm seed` (idempotent; creates the 5 SQLite tables if missing and inserts the 3 demo users)
+* **3 critical outcome tests:** `TBD (Step 5 — API integration tests)`
 
 ---
 
 ## Demo Credentials & Model Config
 
-* **Demo sessions:** `TBD (Step 2/3 — vendor-001, vendor-002, staff-001)`
-* **Model configuration & `.env.example`:** `TBD (Step 3 — local model / CLI adapter + deterministic fixture mode)`
+* **Seeded demo accounts (`users` table):**
+  * `vendor-001` (`vendor` role) — `taylor@tide-hvac.example`
+  * `vendor-002` (`vendor` role) — `alex@marsh-garden.example`
+  * `staff-001` (`staff` role) — `reviewer@newco-demo.example`
+  * *(Session switching / auth endpoint: TBD in Step 3)*
+* **Environment & model config:** Base variables live in [`.env.example`](./.env.example) (`PORT`, `DB_PATH`). Local model / CLI adapter + deterministic `fixture` mode config: `TBD (Step 3/4)`.
 
 ---
 
@@ -44,7 +48,9 @@ pnpm test:server
 
 * **Why a `pnpm` monorepo (`client/` + `server/`):** Honestly, I didn't want to babysit two separate GitHub repos for a 6-hour prototype. Putting `client` and `server` in a single `pnpm` workspace means one `pnpm install`, simple root scripts to spin up both FE and BE from the same place, and a clean git history without setting up heavy monorepo tooling like Turborepo or a `shared` build package.
 * **NestJS over raw Express:** Express starts faster, sure, but NestJS gives me clean boundaries out of the box (Guards for ownership/staff-only checks, DTOs for validation). The plan is to use only the NestJS pieces that actually pull their weight—no over-engineered patterns just to tick boxes.
-* **Pricing & evidence rules:** Modeling vendor pricing as `1:N` items so multi-line packets (like an hourly rate + callout fee + separate emergency quote) keep every qualifier and source snippet intact. Extracted insurance/license references will always land as `unverified` until staff reviews them.
+* **Native `node:sqlite` + raw SQL over an ORM:** Since I'm on Node 24, `node:sqlite` (`DatabaseSync`) works right out of the box—no native C++ builds (`better-sqlite3`), no Prisma codegen, and no migration boilerplate for a 5-table prototype. Writing the SQL directly keeps every query transparent if I need to adjust a rule in the live follow-up, and `:memory:` databases make tests super fast.
+* **Skipping `@nestjs/config` for now:** Right now `.env.example` is tiny (`PORT` and `DB_PATH`), so reading `process.env` with safe defaults avoids extra module wiring. If env config grows later and time permits, adding `@nestjs/config` is straightforward.
+* **Pricing, evidence & `vendor_id` rules:** Modeling vendor pricing as `1:N` items so multi-line packets (like an hourly rate + callout fee + separate emergency quote) keep every qualifier and source snippet intact. Extracted insurance/license references always land as `unverified` until staff reviews them, and `vendor_records.vendor_id` avoids a strict FK to `users` so `VN-003` (`vendor-003`) can still be tested without inventing extra user sessions.
 
 ---
 
@@ -54,9 +60,9 @@ pnpm test:server
 * **1 feature deliberately left out:** `TBD`
 * **1 assumption I'd validate with the client:** `TBD`
 * **Unfinished items / Next 3 priorities:**
-  1. SQLite schema + seed (`vendor-001`, `vendor-002`, `staff`).
-  2. NestJS auth guards + approval policy (`as_of_date: 2026-12-08`).
-  3. Product AI agent (local model / CLI adapter + deterministic `fixture` mode + `v1`/`v2` learning case).
+  1. NestJS demo auth guards + approval policy (`as_of_date: 2026-12-08`).
+  2. Product AI agent (local model / CLI adapter + deterministic `fixture` mode + `v1`/`v2` learning case).
+  3. React 19 UI (intake, staff review/verification, approved vendor list) + Step 5 critical integration tests.
 
 ---
 
@@ -65,8 +71,8 @@ pnpm test:server
 *(Updated progressively as each phase finishes; the product extraction agent lives inside `server/` and is separate from this section.)*
 
 * **Planning & design:** Used an AI Project Manager setup to critique the initial 6-hour plan, and lock down business-logic questions upfront. *My call:* Acted as Bussines Product Manager discussing with agent about tech stack (which can change if needed).
-* **Implementation:** `TBD`
-* **Testing:** `TBD (Step 2–5 — unit tests + 3 critical API integration tests)`
+* **Implementation:** Helped me with `DatabaseService`
+* **Testing:** Added focused unit tests for `DatabaseService`
 * **Review:** `TBD`
 
 ### One Agent Suggestion I Changed / Rejected
