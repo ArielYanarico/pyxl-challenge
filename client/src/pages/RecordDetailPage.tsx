@@ -1,8 +1,10 @@
 import { AlertCircle, ArrowLeft, UserCheck } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { CorrectionsCard } from '../components/CorrectionsCard';
 import { CredentialsPanel } from '../components/CredentialsPanel';
 import { PolicyApprovalCard } from '../components/PolicyApprovalCard';
 import { PricingTableCard } from '../components/PricingTableCard';
+import { StaffReviewForm } from '../components/StaffReviewForm';
 import { StatusBadge } from '../components/StatusBadge';
 import { useSession } from '../context/SessionContext';
 import { useVendorActions, useVendorDetail } from '../hooks/useVendors';
@@ -11,7 +13,10 @@ export function RecordDetailPage() {
   const { id } = useParams();
   const { user } = useSession();
   const { data: vendor, isLoading, error } = useVendorDetail(user?.id ?? null, id);
-  const { verifyMutation, approveMutation } = useVendorActions(user?.id ?? null, id ?? '');
+  const { reviewMutation, verifyMutation, approveMutation } = useVendorActions(
+    user?.id ?? null,
+    id ?? '',
+  );
 
   if (!user) {
     return (
@@ -76,6 +81,15 @@ export function RecordDetailPage() {
         isStaff={isStaff} isApproving={approveMutation.isPending}
         approveError={approveMutation.error} onApprove={() => approveMutation.mutate()}
       />
+      {isStaff && (
+        <StaffReviewForm
+          key={`${vendor.id}-${vendor.updated_at}`}
+          vendor={vendor} isSaving={reviewMutation.isPending}
+          isSaved={reviewMutation.isSuccess} error={reviewMutation.error}
+          onSubmit={(body) => reviewMutation.mutate(body)}
+        />
+      )}
+      <CorrectionsCard items={vendor.corrections} />
     </div>
   );
 }

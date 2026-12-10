@@ -2,7 +2,7 @@
 
 Focused full-stack prototype for turning messy vendor intake packets into structured, staff-verified records for Harbor Island.
 
-> **Build status:** Step 5 in progress (React 19 shell, demo session switcher, and Intake page complete; Staff Review & Approved views next). Sections marked *TBD* will be filled in incrementally as each slice lands.
+> **Build status:** Step 5 Frontend complete (Intake, Records, Staff Review/Corrections, Evidence Verification, Approval & Approved List); 3 critical API integration tests next. Sections marked *TBD* will be filled in incrementally as each slice lands.
 
 ---
 
@@ -69,9 +69,9 @@ pnpm test:server
 * **1 feature deliberately left out:** `TBD`
 * **1 assumption I'd validate with the client:** `TBD`
 * **Unfinished items / Next 3 priorities:**
-  1. Records list, Staff review/correction, evidence verification, and Approved Vendors views.
-  2. Step 5 API integration tests covering the 3 critical outcomes.
-  3. Final README wrap-up + 6–8 min English Loom walkthrough.
+  1. Automated API integration tests covering the 3 critical outcomes (`Step 6`).
+  2. Finalize README handoff fields (`actual time`, `1 omitted feature`, `1 client assumption`, `Review`, `1 rejected suggestion`, trace).
+  3. Record the 6–8 min English Loom walkthrough.
 
 ---
 
@@ -80,7 +80,7 @@ pnpm test:server
 *(Updated progressively as each phase finishes; the product extraction agent lives inside `server/` and is separate from this section.)*
 
 * **Planning & design:** Used an AI Project Manager setup to critique the initial 6-hour plan, and lock down business-logic questions upfront. *My call:* Acted as Business Product Manager discussing tech stack choices with the agent (which can change if needed).
-* **Implementation:** Helped me with boilerplate details on NestJS modules, Ollama/fixture extraction helpers, CSS tokens, and atomic React Intake components while I drove the architecture, chose native CSS + `lucide-react` over MUI, added 3 quick-load packet buttons for intake UX.
+* **Implementation:** Helped me with boilerplate details across NestJS modules, Ollama/fixture extraction helpers, CSS tokens, and atomic React views (`<100` LOC per component across Intake, Records, Review/Corrections, and Approved List) while I drove the architecture, chose native CSS + `lucide-react` over MUI, and added 3 quick-load packet buttons for intake UX.
 * **Testing:** Helped draft small unit tests across database, auth guards, policy expiry, `VendorsService`, and agent fixture/fallback cases (`17 passed` in `pnpm test:server`); I verified builds, lint, seed idempotency, and the live `qwen2.5:3b` run manually.
 * **Review:** `TBD`
 
