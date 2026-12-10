@@ -2,7 +2,7 @@
 
 Focused full-stack prototype for turning messy vendor intake packets into structured, staff-verified records for Harbor Island.
 
-> **Build status:** Step 4 complete (Backend + Product AI agent ready; React 19 UI next). Sections marked *TBD* will be filled in incrementally as each slice lands.
+> **Build status:** Step 5 in progress (React 19 shell, demo session switcher, and Intake page complete; Staff Review & Approved views next). Sections marked *TBD* will be filled in incrementally as each slice lands.
 
 ---
 
@@ -59,6 +59,7 @@ pnpm test:server
 * **Pure approval policy (`as_of_date = 2026-12-08`):** Kept `evaluateApprovalPolicy` as a pure function enforcing contact info (`email` or `phone`), Harbor Island coverage, stated pricing basis, verified unexpired insurance (inclusive through `2026-12-08`), and verified unexpired license for `HVAC`.
 * **Transactional vendor workflow & ownership isolation:** `VendorsService` wraps draft creation and staff edits in explicit SQLite transactions, forces `vendor_id` from the authenticated session for vendor callers (ignoring spoofed IDs), restricts `GET /vendors/approved`, `PATCH /vendors/:id/review`, `PATCH /vendors/:id/credentials/:credId/verify`, and `POST /vendors/:id/approve` to `staff`, logs every reviewed field change in `corrections`, and clears `approved` status if an approved record is later edited.
 * **Product AI Agent (`qwen2.5:3b` + `fixture` + `v1`/`v2` learning):** Built a narrow tool-calling loop over Ollama `/api/chat` (`check_credential_expiry` and `lookup_policy_requirements`) alongside deterministic `fixture` extraction. On `VN-003`, `v1` models the controlled mistake (accepting *"We are fully insured"* without checking dates) while `v2` enforces date checks against `2026-12-08` and flags the `2026-11-30` expiry conflict. Testing `qwen2.5:3b` live confirmed it invokes tools and flags the conflict, though a 3B model can still leave `expires_on` null or guess `rates_effective_date`—solid proof of why AI only creates drafts and staff review remains mandatory.
+* **Lean React 19 UI (custom CSS + `lucide-react`, no MUI or Zustand):** Skipped Material UI to avoid React 19 / TS 7 overhead and keep native `<label>` / keyboard accessibility straightforward, using a small reusable token CSS layer (`tokens.css` + `ui.css`) and `lucide-react` icons. Used React Router, TanStack Query, Zod, and a `localStorage` `SessionContext` starting with no active session until selected, skipping Zustand until complex shared client state actually demands it, and keeping every component under 100 lines.
 
 ---
 
@@ -68,7 +69,7 @@ pnpm test:server
 * **1 feature deliberately left out:** `TBD`
 * **1 assumption I'd validate with the client:** `TBD`
 * **Unfinished items / Next 3 priorities:**
-  1. React 19 UI (session switcher, intake with AI/manual fallback, staff review/verification, approved vendor list).
+  1. Records list, Staff review/correction, evidence verification, and Approved Vendors views.
   2. Step 5 API integration tests covering the 3 critical outcomes.
   3. Final README wrap-up + 6–8 min English Loom walkthrough.
 
@@ -79,7 +80,7 @@ pnpm test:server
 *(Updated progressively as each phase finishes; the product extraction agent lives inside `server/` and is separate from this section.)*
 
 * **Planning & design:** Used an AI Project Manager setup to critique the initial 6-hour plan, and lock down business-logic questions upfront. *My call:* Acted as Business Product Manager discussing tech stack choices with the agent (which can change if needed).
-* **Implementation:** Helped me with boilerplate details on `DatabaseService`, `DemoAuthGuard`/`RolesGuard`, `ZodValidationPipe`, `VendorsService` transactions, and the Ollama/fixture extraction helpers while I steered the design, refined tool parameter descriptions for `qwen2.5:3b`, and reviewed every commit slice.
+* **Implementation:** Helped me with boilerplate details on NestJS modules, Ollama/fixture extraction helpers, CSS tokens, and atomic React Intake components while I drove the architecture, chose native CSS + `lucide-react` over MUI, added 3 quick-load packet buttons for intake UX.
 * **Testing:** Helped draft small unit tests across database, auth guards, policy expiry, `VendorsService`, and agent fixture/fallback cases (`17 passed` in `pnpm test:server`); I verified builds, lint, seed idempotency, and the live `qwen2.5:3b` run manually.
 * **Review:** `TBD`
 
