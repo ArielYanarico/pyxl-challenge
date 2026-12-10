@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types';
 import { DatabaseService } from '../database/database.service';
 import { seedDatabase } from '../database/seed';
@@ -18,7 +18,14 @@ const vendorB: AuthUser = {
   role: 'vendor',
 };
 
-describe('VendorsService (Slice 3.3a)', () => {
+const staff: AuthUser = {
+  id: 'staff-001',
+  name: 'NewCo Staff Reviewer',
+  email: 'reviewer@newco-demo.example',
+  role: 'staff',
+};
+
+describe('VendorsService', () => {
   let dbService: DatabaseService;
   let service: VendorsService;
 
@@ -64,5 +71,53 @@ describe('VendorsService (Slice 3.3a)', () => {
     expect(() => service.getByIdForUser(created.id, vendorB)).toThrow(
       ForbiddenException,
     );
+  });
+
+  it('logs staff corrections, requires verification, and approves when eligible', () => {
+    const draft = service.createDraft(vendorB, {
+      source_type: 'manual',
+      raw_text: 'Marsh Garden Demo, Alex Demo, alex@marsh-garden.example',
+      company_name: 'Marsh Garden',
+      contact_name: 'Alex Demo',
+      contact_email: 'alex@marsh-garden.example',
+      service_category: 'Landscaping',
+      serves_harbor_island: true,
+      pricing_items: [
+        {
+          service_label: 'Maintenance',
+          basis: 'starting_at',
+          amount_cents: 9500,
+          source_excerpt: 'starts at $95 per visit',
+        },
+      ],
+      credentials: [
+        {
+          type: 'insurance',
+          reference_code: 'DEMO-COI-002',
+          expires_on: '2027-06-30',
+          source_excerpt: 'Insurance DEMO-COI-002 expires June 30, 2027',
+        },
+      ],
+    });
+
+    const reviewed = service.reviewRecord(draft.id, staff, {
+      company_name: 'Marsh Garden Demo',
+      reason: 'Match legal demo name in packet',
+    });
+    expect(reviewed.corrections).toHaveLength(1);
+    expect(reviewed.corrections[0].original_suggestion).toBe('Marsh Garden');
+    expect(reviewed.corrections[0].corrected_value).toBe('Marsh Garden Demo');
+
+    expect(() => service.approveRecord(draft.id, staff)).toThrow(
+      BadRequestException,
+    );
+
+    service.verifyCredential(draft.id, reviewed.credentials[0].id, staff, {
+      verification_status: 'verified',
+    });
+    const approved = service.approveRecord(draft.id, staff);
+
+    expect(approved.status).toBe('approved');
+    expect(service.listApproved().map((r) => r.id)).toContain(draft.id);
   });
 });

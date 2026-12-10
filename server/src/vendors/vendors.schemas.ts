@@ -44,3 +44,29 @@ export const createVendorSchema = z.object({
 });
 
 export type CreateVendorDto = z.infer<typeof createVendorSchema>;
+
+export const reviewVendorSchema = z.object({
+  company_name: z.string().trim().nullable().optional(),
+  contact_name: z.string().trim().nullable().optional(),
+  contact_email: z.string().trim().nullable().optional(),
+  contact_phone: z.string().trim().nullable().optional(),
+  service_category: z.enum(SERVICE_CATEGORIES).nullable().optional(),
+  service_area: z.string().trim().nullable().optional(),
+  serves_harbor_island: z.boolean().optional(),
+  availability: z.string().trim().nullable().optional(),
+  emergency_availability: z.string().trim().nullable().optional(),
+  preferred_language: z.string().trim().nullable().optional(),
+  rates_effective_date: z.string().trim().nullable().optional(),
+  pricing_items: z.array(pricingItemInputSchema).optional(),
+  credentials: z.array(credentialInputSchema).optional(),
+  reason: z.string().trim().min(1),
+  source_excerpt: z.string().trim().min(1).optional(),
+});
+
+export type ReviewVendorDto = z.infer<typeof reviewVendorSchema>;
+
+export const verifyCredentialSchema = z.object({
+  verification_status: z.enum(['verified', 'rejected']),
+});
+
+export type VerifyCredentialDto = z.infer<typeof verifyCredentialSchema>;

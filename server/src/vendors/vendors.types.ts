@@ -56,8 +56,21 @@ export interface CredentialRow {
   source_excerpt: string;
 }
 
+export interface CorrectionRow {
+  id: string;
+  vendor_record_id: string;
+  field_name: string;
+  original_suggestion: string | null;
+  corrected_value: string;
+  source_excerpt: string | null;
+  reason: string;
+  actor_id: string;
+  created_at: string;
+}
+
 export interface VendorDetail extends VendorRecordRow {
   pricing_items: PricingItemRow[];
   credentials: CredentialRow[];
+  corrections: CorrectionRow[];
   policy_evaluation: PolicyEvaluationResult;
 }
