@@ -8,23 +8,40 @@ import type {
   ToolCallTrace,
 } from './agent.types';
 
+const coerceNullableText = z.preprocess((val) => {
+  if (val === null || val === undefined) return null;
+  if (typeof val === 'string') return val;
+  if (typeof val === 'boolean' || typeof val === 'number') return String(val);
+  if (Array.isArray(val)) return val.map(String).join(', ');
+  if (typeof val === 'object') return JSON.stringify(val);
+  return null;
+}, z.string().nullable());
+
+const coerceExcerpt = z.preprocess(
+  (val) =>
+    typeof val === 'string' && val.trim()
+      ? val.trim()
+      : 'Extracted from vendor packet',
+  z.string().min(1),
+);
+
 const ollamaProposalSchema = z.object({
-  packet_id: z.string().nullable().optional().default(null),
-  company_name: z.string().nullable().optional().default(null),
-  contact_name: z.string().nullable().optional().default(null),
-  contact_email: z.string().nullable().optional().default(null),
-  contact_phone: z.string().nullable().optional().default(null),
+  packet_id: coerceNullableText.optional().default(null),
+  company_name: coerceNullableText.optional().default(null),
+  contact_name: coerceNullableText.optional().default(null),
+  contact_email: coerceNullableText.optional().default(null),
+  contact_phone: coerceNullableText.optional().default(null),
   service_category: z
     .enum(SERVICE_CATEGORIES)
     .nullable()
     .optional()
     .default(null),
-  service_area: z.string().nullable().optional().default(null),
+  service_area: coerceNullableText.optional().default(null),
   serves_harbor_island: z.boolean().optional().default(false),
-  availability: z.string().nullable().optional().default(null),
-  emergency_availability: z.string().nullable().optional().default(null),
-  preferred_language: z.string().nullable().optional().default(null),
-  rates_effective_date: z.string().nullable().optional().default(null),
+  availability: coerceNullableText.optional().default(null),
+  emergency_availability: coerceNullableText.optional().default(null),
+  preferred_language: coerceNullableText.optional().default(null),
+  rates_effective_date: coerceNullableText.optional().default(null),
   pricing_items: z
     .array(
       z.object({
@@ -32,9 +49,9 @@ const ollamaProposalSchema = z.object({
         basis: z.enum(PRICING_BASES),
         amount_cents: z.number().int().nonnegative().nullable().optional(),
         amount_max_cents: z.number().int().nonnegative().nullable().optional(),
-        minimum_note: z.string().nullable().optional(),
-        qualifier_note: z.string().nullable().optional(),
-        source_excerpt: z.string().min(1),
+        minimum_note: coerceNullableText.optional(),
+        qualifier_note: coerceNullableText.optional(),
+        source_excerpt: coerceExcerpt,
       }),
     )
     .optional()
@@ -43,14 +60,14 @@ const ollamaProposalSchema = z.object({
     .array(
       z.object({
         type: z.enum(['insurance', 'license']),
-        reference_code: z.string().nullable().optional(),
+        reference_code: coerceNullableText.optional(),
         expires_on: z
           .string()
           .regex(/^\d{4}-\d{2}-\d{2}$/)
           .nullable()
           .optional(),
-        claim_text: z.string().nullable().optional(),
-        source_excerpt: z.string().min(1),
+        claim_text: coerceNullableText.optional(),
+        source_excerpt: coerceExcerpt,
       }),
     )
     .optional()
@@ -61,7 +78,11 @@ const ollamaProposalSchema = z.object({
         field: z.string(),
         severity: z.enum(['missing', 'conflict', 'warning']),
         message: z.string(),
-        source_excerpt: z.string().optional(),
+        source_excerpt: z
+          .string()
+          .nullable()
+          .optional()
+          .transform((v) => v ?? undefined),
       }),
     )
     .optional()
