@@ -4,9 +4,10 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { DatabaseModule } from './database/database.module';
 import { PolicyModule } from './policy/policy.module';
+import { VendorsModule } from './vendors/vendors.module';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, PolicyModule],
+  imports: [DatabaseModule, AuthModule, PolicyModule, VendorsModule],
   controllers: [AppController],
   providers: [AppService],
 })
