@@ -1,7 +1,4 @@
-import {
-  ExecutionContext,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { seedDatabase } from '../database/seed';
 import { DemoAuthGuard } from './demo-auth.guard';
