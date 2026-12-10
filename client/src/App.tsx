@@ -2,6 +2,7 @@ import { UserCheck } from 'lucide-react';
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { useSession } from './context/SessionContext';
+import { IntakePage } from './pages/IntakePage';
 
 function PlaceholderView({ title }: { title: string }) {
   const { user } = useSession();
@@ -35,7 +36,7 @@ export default function App() {
   return (
     <AppShell>
       <Routes>
-        <Route path="/" element={<PlaceholderView title="Vendor Intake" />} />
+        <Route path="/" element={<IntakePage />} />
         <Route
           path="/records"
           element={<PlaceholderView title="Vendor Records" />}
