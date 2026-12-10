@@ -16,9 +16,20 @@ export const OLLAMA_TOOL_DEFINITIONS = [
       parameters: {
         type: 'object',
         properties: {
-          category: { type: ['string', 'null'] },
-          insurance_expires_on: { type: ['string', 'null'] },
-          license_expires_on: { type: ['string', 'null'] },
+          category: {
+            type: ['string', 'null'],
+            description: 'One of HVAC, Cleaning, Landscaping, or null',
+          },
+          insurance_expires_on: {
+            type: ['string', 'null'],
+            description:
+              'Insurance expiry date converted to YYYY-MM-DD (e.g. "2026-11-30"), or null',
+          },
+          license_expires_on: {
+            type: ['string', 'null'],
+            description:
+              'License expiry date converted to YYYY-MM-DD (e.g. "2027-12-31"), or null',
+          },
         },
         required: ['category'],
       },

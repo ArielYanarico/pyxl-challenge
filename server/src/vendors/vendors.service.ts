@@ -89,7 +89,15 @@ export class VendorsService {
     }
   }
 
-  createDraft(actor: AuthUser, dto: CreateVendorDto): VendorDetail {
+  createDraft(
+    actor: AuthUser,
+    dto: CreateVendorDto,
+    aiMeta?: {
+      ai_source: 'live' | 'fixture' | 'manual';
+      prompt_version?: string | null;
+      flags?: unknown[];
+    },
+  ): VendorDetail {
     const recordId = randomUUID();
     const ownerVendorId =
       actor.role === 'staff' && dto.vendor_id ? dto.vendor_id : actor.id;
@@ -103,8 +111,8 @@ export class VendorsService {
           company_name, contact_name, contact_email, contact_phone,
           service_category, service_area, serves_harbor_island,
           availability, emergency_availability, preferred_language,
-          rates_effective_date, status, ai_source
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', 'manual')`,
+          rates_effective_date, status, ai_source, prompt_version, ai_flags_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?)`,
       ).run(
         recordId,
         ownerVendorId,
@@ -122,6 +130,9 @@ export class VendorsService {
         dto.emergency_availability ?? null,
         dto.preferred_language ?? null,
         dto.rates_effective_date ?? null,
+        aiMeta?.ai_source ?? 'manual',
+        aiMeta?.prompt_version ?? null,
+        JSON.stringify(aiMeta?.flags ?? []),
       );
 
       this.insertPricingItems(db, recordId, dto.pricing_items);
