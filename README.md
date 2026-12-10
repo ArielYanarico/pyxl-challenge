@@ -2,13 +2,13 @@
 
 Focused full-stack prototype for turning messy vendor intake packets into structured, staff-verified records for Harbor Island.
 
-> **Build status:** Step 3 complete (`auth`, `policy`, and `vendors` API ready; Step 4 Product AI agent next). Sections marked *TBD* will be filled in incrementally as each slice lands.
+> **Build status:** Step 4 complete (Backend + Product AI agent ready; React 19 UI next). Sections marked *TBD* will be filled in incrementally as each slice lands.
 
 ---
 
 ## Setup & Commands
 
-Requirements: **Node.js 24+** and **pnpm** (`corepack enable` or `pnpm` v12+).
+Requirements: **Node.js 24+**, **pnpm** (`corepack enable` or `pnpm` v12+), **Ollama** and **Qween2.5:3b** (recomended).
 
 ```bash
 # Install dependencies for both apps from the repo root
@@ -40,7 +40,11 @@ pnpm test:server
   * `vendor-002` (`vendor` role) — `alex@marsh-garden.example`
   * `staff-001` (`staff` role) — `reviewer@newco-demo.example`
   * *Session header:* pass `x-demo-user-id` (e.g., `vendor-001` or `staff-001`), validated against SQLite by `DemoAuthGuard`.
-* **Environment & model config:** Base variables live in [`.env.example`](./.env.example) (`PORT`, `DB_PATH`). Local model / CLI adapter + deterministic `fixture` mode config: `TBD (Step 3/4)`.
+* **Environment & model config:** See [`.env.example`](./.env.example).
+  * `PORT=3000`, `DB_PATH=./data/newco.db`
+  * `MODEL_MODE=fixture` (`fixture` for deterministic offline simulation labeled `simulated: true`, or `ollama` for live local model runs)
+  * `OLLAMA_URL=http://localhost:11434`, `OLLAMA_MODEL=qwen2.5:3b`
+  * `POST /vendors/intake-ai` accepts optional `mode` (`fixture` | `ollama`) and `prompt_version` (`v1` | `v2`), saves a `draft` only, and falls back cleanly to an editable manual draft (`ai_status: 'fallback_manual'`) if Ollama is unreachable or returns bad JSON.
 
 ---
 
@@ -54,6 +58,7 @@ pnpm test:server
 * **Guards + `ZodValidationPipe` over interceptors / `class-validator`:** Using `DemoAuthGuard` and `RolesGuard` instead of interceptors because NestJS runs Guards before pipes/handlers—clean `401`/`403` cutoffs before any payload work. Using a tiny `ZodValidationPipe` so backend and frontend share the same validation mental model without adding `class-validator`.
 * **Pure approval policy (`as_of_date = 2026-12-08`):** Kept `evaluateApprovalPolicy` as a pure function enforcing contact info (`email` or `phone`), Harbor Island coverage, stated pricing basis, verified unexpired insurance (inclusive through `2026-12-08`), and verified unexpired license for `HVAC`.
 * **Transactional vendor workflow & ownership isolation:** `VendorsService` wraps draft creation and staff edits in explicit SQLite transactions, forces `vendor_id` from the authenticated session for vendor callers (ignoring spoofed IDs), restricts `GET /vendors/approved`, `PATCH /vendors/:id/review`, `PATCH /vendors/:id/credentials/:credId/verify`, and `POST /vendors/:id/approve` to `staff`, logs every reviewed field change in `corrections`, and clears `approved` status if an approved record is later edited.
+* **Product AI Agent (`qwen2.5:3b` + `fixture` + `v1`/`v2` learning):** Built a narrow tool-calling loop over Ollama `/api/chat` (`check_credential_expiry` and `lookup_policy_requirements`) alongside deterministic `fixture` extraction. On `VN-003`, `v1` models the controlled mistake (accepting *"We are fully insured"* without checking dates) while `v2` enforces date checks against `2026-12-08` and flags the `2026-11-30` expiry conflict. Testing `qwen2.5:3b` live confirmed it invokes tools and flags the conflict, though a 3B model can still leave `expires_on` null or guess `rates_effective_date`—solid proof of why AI only creates drafts and staff review remains mandatory.
 
 ---
 
@@ -63,9 +68,9 @@ pnpm test:server
 * **1 feature deliberately left out:** `TBD`
 * **1 assumption I'd validate with the client:** `TBD`
 * **Unfinished items / Next 3 priorities:**
-  1. Product AI agent (local model / CLI adapter + deterministic `fixture` mode + `v1`/`v2` learning case on `VN-003`).
-  2. React 19 UI (session switcher, intake, staff review/verification, approved vendor list).
-  3. Step 5 API integration tests covering the 3 critical outcomes + final README/Loom wrap-up.
+  1. React 19 UI (session switcher, intake with AI/manual fallback, staff review/verification, approved vendor list).
+  2. Step 5 API integration tests covering the 3 critical outcomes.
+  3. Final README wrap-up + 6–8 min English Loom walkthrough.
 
 ---
 
@@ -74,8 +79,8 @@ pnpm test:server
 *(Updated progressively as each phase finishes; the product extraction agent lives inside `server/` and is separate from this section.)*
 
 * **Planning & design:** Used an AI Project Manager setup to critique the initial 6-hour plan, and lock down business-logic questions upfront. *My call:* Acted as Business Product Manager discussing tech stack choices with the agent (which can change if needed).
-* **Implementation:** Helped me with boilerplate details on `DatabaseService`, `DemoAuthGuard`/`RolesGuard`, `ZodValidationPipe`, policy helpers, and `VendorsService` SQLite transactions while I drove the architecture and reviewed every commit slice.
-* **Testing:** Helped draft small unit tests for `DatabaseService`, auth guards, policy expiry edge cases, and `VendorsService` review/approval flows (`12 passed` in `pnpm test:server`); I verified builds, lint, and idempotent seeding manually.
+* **Implementation:** Helped me with boilerplate details on `DatabaseService`, `DemoAuthGuard`/`RolesGuard`, `ZodValidationPipe`, `VendorsService` transactions, and the Ollama/fixture extraction helpers while I steered the design, refined tool parameter descriptions for `qwen2.5:3b`, and reviewed every commit slice.
+* **Testing:** Helped draft small unit tests across database, auth guards, policy expiry, `VendorsService`, and agent fixture/fallback cases (`17 passed` in `pnpm test:server`); I verified builds, lint, seed idempotency, and the live `qwen2.5:3b` run manually.
 * **Review:** `TBD`
 
 ### One Agent Suggestion I Changed / Rejected
