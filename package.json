@@ -1,0 +1,11 @@
+{
+  "name": "newco-vendor-network",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev:server": "pnpm --filter server start:dev",
+    "dev:client": "pnpm --filter client dev",
+    "build": "pnpm -r build",
+    "test:server": "pnpm --filter server test"
+  }
+}
