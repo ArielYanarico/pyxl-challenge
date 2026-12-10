@@ -6,6 +6,7 @@
     "dev:server": "pnpm --filter server start:dev",
     "dev:client": "pnpm --filter client dev",
     "build": "pnpm -r build",
+    "seed": "pnpm --filter server seed",
     "test:server": "pnpm --filter server test"
   }
 }
