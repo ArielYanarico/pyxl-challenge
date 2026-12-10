@@ -137,6 +137,11 @@
   resize: vertical;
 }
 
+.select {
+  max-width: 260px;
+  text-overflow: ellipsis;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
