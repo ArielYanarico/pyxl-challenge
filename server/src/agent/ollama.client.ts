@@ -102,7 +102,7 @@ interface OllamaChatResponse {
 }
 
 const JSON_SHAPE_HINT =
-  'Return ONLY a single JSON object with keys: company_name, contact_name, contact_email, contact_phone, service_category (HVAC|Cleaning|Landscaping|null), service_area, serves_harbor_island (boolean), availability, emergency_availability, preferred_language, rates_effective_date, pricing_items ([{service_label, basis (hourly|per_visit|starting_at|quote_required), amount_cents, amount_max_cents, minimum_note, qualifier_note, source_excerpt}]), credentials ([{type (insurance|license), reference_code, expires_on (YYYY-MM-DD|null), claim_text, source_excerpt}]), flags ([{field, severity (missing|conflict|warning), message, source_excerpt}]).';
+  'Return ONLY a single compact JSON object (no extra whitespace or commentary) with keys: company_name, contact_name, contact_email, contact_phone, service_category (HVAC|Cleaning|Landscaping|null), service_area, serves_harbor_island (boolean), availability, emergency_availability, preferred_language, rates_effective_date, pricing_items ([{service_label, basis (hourly|per_visit|starting_at|quote_required), amount_cents, amount_max_cents, minimum_note, qualifier_note, source_excerpt}]), credentials ([{type (insurance|license), reference_code, expires_on (YYYY-MM-DD|null), claim_text, source_excerpt}]), flags ([{field, severity (missing|conflict|warning), message, source_excerpt}]).';
 
 function stripJsonFences(text: string): string {
   const trimmed = text.trim();
@@ -136,14 +136,14 @@ export async function extractWithOllama(params: {
     const res = await fetchImpl(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(90000),
       body: JSON.stringify({
         model: params.model,
         stream: false,
         messages,
         ...(withTools ? { tools: OLLAMA_TOOL_DEFINITIONS } : {}),
         ...(forceJson ? { format: 'json' } : {}),
-        options: { temperature: 0 },
+        options: { temperature: 0, num_predict: 1600 },
       }),
     });
     if (!res.ok) {

@@ -95,12 +95,28 @@ export function executeAgentTool(
       flags.push(`License expired on ${licExp} (as of ${AS_OF_DATE})`);
     }
 
+    const insuranceStatus =
+      insExp === null ? 'missing' : insuranceExpired ? 'expired' : 'valid';
+    const licenseStatus = !licenseRequired
+      ? 'not_required'
+      : licExp === null
+        ? 'missing'
+        : licenseExpired
+          ? 'expired'
+          : 'valid';
+
     return {
       as_of_date: AS_OF_DATE,
+      insurance_status: insuranceStatus,
       insurance_expired: insuranceExpired,
       license_required: licenseRequired,
+      license_status: licenseStatus,
       license_expired: licExp === null ? null : licenseExpired,
       flags,
+      policy_note:
+        flags.length === 0
+          ? 'All checked dates are VALID (on or after 2026-12-08). Do not emit expiry or conflict flags.'
+          : 'Report only the issues listed in flags.',
     };
   }
 
